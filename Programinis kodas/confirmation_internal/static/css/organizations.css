@@ -1,0 +1,98 @@
+@import url('root.css?v=42');
+
+body[data-page="organizations.html"] .main-content {
+    padding: 18px clamp(18px,2.4vw,36px) 36px;
+}
+
+body[data-page="organizations.html"] .topbar {
+    margin-bottom: 12px;
+}
+
+body[data-page="organizations.html"] .page-intro {
+    margin: 0 0 12px;
+}
+
+body[data-page="organizations.html"] .notice {
+    padding: 11px 15px;
+    margin-bottom: 11px;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+body[data-page="organizations.html"] .org-grid .review-card {
+    padding: 15px 16px;
+}
+
+body[data-page="organizations.html"] .org-grid .review-card h2 {
+    margin: 0 0 7px;
+    font-size: 19px;
+}
+
+body[data-page="organizations.html"] .org-grid .mini-info {
+    min-height: 44px;
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+body[data-page="organizations.html"] .org-grid .quick-form {
+    gap: 8px;
+    margin-top: 10px;
+}
+
+body[data-page="organizations.html"] .org-grid .quick-form .field {
+    gap: 5px;
+}
+
+body[data-page="organizations.html"] .org-grid .quick-form .field-title {
+    font-size: 11px;
+}
+
+body[data-page="organizations.html"] .org-grid .quick-form input,
+body[data-page="organizations.html"] .org-grid .quick-form select,
+body[data-page="organizations.html"] .org-grid .quick-form .la-trigger {
+    min-height: 40px;
+    height: 40px;
+    padding: 8px 10px;
+}
+
+body[data-page="organizations.html"] .org-grid .quick-form .la-trigger {
+    font-size: 12px;
+}
+
+body[data-page="organizations.html"] .org-grid .quick-form button.primary {
+    min-height: 40px;
+    padding: 8px 14px;
+    white-space: normal;
+    text-align: center;
+}
+
+body[data-page="organizations.html"] .org-grid .org-list {
+    margin-top: 16px;
+    padding-right: 6px;
+}
+
+body[data-page="organizations.html"] .org-grid .org-item {
+    flex-wrap: wrap;
+}
+
+@media (max-width:930px) {
+    body[data-page="organizations.html"] .org-grid .mini-info {
+        min-height: 0;
+    }
+}
+
+@media (max-width:750px) {
+    body[data-page="organizations.html"] .main-content {
+        padding: 19px 16px 30px;
+    }
+}
+
+/* End client name only when "Create a different end client" is chosen */
+.client-create-form .end-client-name {
+    display: none;
+}
+
+.client-create-form:has(input[name="end_client_mode"][value="different"]:checked) .end-client-name {
+    display: flex;
+}

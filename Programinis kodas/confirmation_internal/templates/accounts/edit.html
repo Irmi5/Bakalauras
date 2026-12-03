@@ -1,0 +1,98 @@
+{% extends "base.html" %}{% set page_css = 'account-edit' %}
+{% from "macros.html" import csrf, permission_matrix, portfolio_options with context %}
+{% block title %}Edit account access{% endblock %}
+{% block crumb %}EDIT ACCOUNT ACCESS{% endblock %}
+{% block heading %}Edit account access{% endblock %}
+{% block lead %}Assign a login to its permitted agency, client or employee.{% endblock %}
+{% block actions %}<a href="{{ url_for('accounts.accounts') }}" class="outline">User accounts</a>{% endblock %}
+{% block content %}
+{% if notice %}<div class="message show" role="status">{{ notice }}</div>{% endif %}
+<section class="panel review-card editor-panel">
+  <h2>{{ target.full_name }} · {{ role_labels.get(target.role, target.role) }}</h2>
+  <p class="mini-info"><span data-no-translate>{{ target.email }}</span> · Update account status and access permissions.</p>
+
+  <form class="quick-form" method="post" action="{{ url_for('accounts.edit_submit', account_id=target.id) }}">
+    {{ csrf() }}
+    {% if target.role == 'agentura' %}
+    <label class="field"><span class="field-title">Assigned agency <span class="required-star">*</span></span>
+      <select name="agency_id" required><option value="">Choose agency</option>
+        {% set found = refs.agencies|selectattr('id', 'equalto', account.agency_id)|list %}
+        {% if account.agency_id and not found %}<option value="{{ account.agency_id }}" selected>Current agency ({{ account.agencies or account.agency_id }})</option>{% endif %}
+        {% for item in refs.agencies %}<option value="{{ item.id }}" {% if item.id == account.agency_id %}selected{% endif %}>{{ item.name }}</option>{% endfor %}
+      </select></label>
+    {% elif target.role == 'klientas' %}
+    <label class="field"><span class="field-title">Assigned client <span class="required-star">*</span></span>
+      <select name="client_id" required><option value="">Choose client</option>
+        {% set found = refs.clients|selectattr('id', 'equalto', account.client_id)|list %}
+        {% if account.client_id and not found %}<option value="{{ account.client_id }}" selected>Current client ({{ account.clients or account.client_id }})</option>{% endif %}
+        {% for item in refs.clients %}<option value="{{ item.id }}" {% if item.id == account.client_id %}selected{% endif %}>{{ item.name }}</option>{% endfor %}
+      </select></label>
+    {% elif target.role == 'darbuotojas' %}
+    <label class="field"><span class="field-title">Assigned employee <span class="required-star">*</span></span>
+      <select name="employee_id" required><option value="">Choose employee</option>
+        {% set found = refs.employees|selectattr('id', 'equalto', target.employee_id)|list %}
+        {% if target.employee_id and not found %}<option value="{{ target.employee_id }}" selected>Current employee ({{ account.employee_code or target.employee_id }})</option>{% endif %}
+        {% for item in refs.employees %}<option value="{{ item.id }}" {% if item.id == target.employee_id %}selected{% endif %}>{{ item.employee_code }} · {{ item.first_name }} {{ item.last_name }}</option>{% endfor %}
+      </select></label>
+    {% endif %}
+
+    {% if current_user.role == 'admin' and target.role in ('admin', 'personalas', 'kam') %}
+    <fieldset class="account-permission-fieldset">
+      <legend>Portfolio access <span class="required-star">*</span></legend>
+      <p>Only selected portfolios and their employees, confirmations and organizations are available to this account.</p>
+      {{ portfolio_options('', portfolio_employers, account.portfolio_ids or ((portfolio_employers|map(attribute='id')|list) if target.role == 'admin' else [])) }}
+    </fieldset>
+    {% if target.role == 'admin' %}<p class="mini-info">Admin can manage user accounts across portfolios. Employee and organization data follow the selected portfolio access.</p>{% endif %}
+    {% endif %}
+
+    <label class="field"><span class="field-title">Account status</span>
+      <select name="active">
+        <option value="1" {% if target.active %}selected{% endif %}>Active</option>
+        <option value="0" {% if not target.active %}selected{% endif %} {% if target.id == current_user.id %}disabled{% endif %}>Inactive</option>
+      </select></label>
+
+    {% if current_user.role == 'admin' %}
+    <fieldset class="account-permission-fieldset">
+      <legend>Permissions <span class="required-star">*</span></legend>
+      <p>Assign View, Create, Edit and Delete separately for each section. Restricted sections are hidden from the user.</p>
+      {{ permission_matrix('perm__', sections, account.section_permissions, disabled=(target.role == 'admin')) }}
+    </fieldset>
+    {% endif %}
+    <p class="mini-info">Changes to an agency or client scope affect the records visible to this account on its next request. Previously stored data is not reassigned.</p>
+    <div class="page-actions"><button type="submit" class="primary">Save access</button><a href="{{ url_for('accounts.accounts') }}" class="outline">Back to accounts</a></div>
+  </form>
+
+  {% if current_user.role == 'admin' %}
+  <form class="account-lock-panel" method="post" action="{{ url_for('accounts.change_email', account_id=target.id) }}" data-confirm="Change this account email? Existing sessions will be signed out.">
+    {{ csrf() }}
+    <h3>Account email</h3>
+    <label class="field"><span class="field-title">Email address</span><input type="email" name="email" value="{{ target.email }}" autocomplete="off" spellcheck="false" maxlength="190" required></label>
+    <button class="outline" type="submit">Save email</button>
+    <p class="mini-info">Changing the email signs out existing sessions and cancels previous password reset links. The account will use the new email to sign in.</p>
+  </form>
+
+  <form class="account-lock-panel" method="post" action="{{ url_for('accounts.reset_password', account_id=target.id) }}" data-confirm="Reset this account password? All existing sessions and password reset links will become invalid.">
+    {{ csrf() }}
+    <h3>Reset account password</h3>
+    <p class="mini-info">Generate a new one-time temporary password. The user must change it at the next sign-in. Current sessions and password reset links will become invalid.</p>
+    <button class="outline" type="submit" {% if target.id == current_user.id %}disabled title="Use Change password to update your own password."{% endif %}>Reset password</button>
+    {% if temporary_password %}
+    <div id="account-reset-result">
+      <label class="field" for="account-reset-password"><span class="field-title">Temporary password</span><input type="text" id="account-reset-password" value="{{ temporary_password }}" readonly autocomplete="off" spellcheck="false" data-no-translate></label>
+      <button class="outline" type="button" data-copy="#account-reset-password">Copy password</button>
+      <p class="mini-info">Copy this password now. It will not be displayed again after leaving this page.</p>
+    </div>
+    {% endif %}
+  </form>
+
+  <form class="account-lock-panel" method="post" action="{{ url_for('accounts.lock', account_id=target.id) }}" {% if not target.is_locked %}data-confirm="Lock this account and sign out its active sessions?"{% endif %}>
+    {{ csrf() }}
+    <input type="hidden" name="locked" value="{{ 0 if target.is_locked else 1 }}">
+    <h3>Login security</h3>
+    <p class="mini-info">{% if target.is_locked %}Locked. Sign-in is blocked until an administrator unlocks this account.{% else %}Unlocked. Failed sign-in attempts {{ target.failed_login_attempts }} of {{ max_failures }}.{% endif %}</p>
+    <button class="outline" type="submit" {% if target.id == current_user.id and not target.is_locked %}disabled{% endif %}>{{ 'Unlock account' if target.is_locked else 'Lock account' }}</button>
+    <p class="mini-info">A locked account cannot sign in until an Internal administrator unlocks it. Inactive status is managed separately.</p>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

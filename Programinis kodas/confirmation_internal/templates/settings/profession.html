@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% set page_css = 'settings' %}
+{% from "macros.html" import csrf with context %}
+{% block title %}Edit profession{% endblock %}
+{% block crumb %}SETTINGS{% endblock %}
+{% block overline %}Edit profession{% endblock %}
+{% block heading %}Profession translations{% endblock %}
+{% block lead %}English is used for selection in Confirmation. Add translations for future use.{% endblock %}
+{% block actions %}<a class="outline" href="{{ url_for('settings.settings') }}">Professions list</a>{% endblock %}
+{% block content %}
+<section class="panel">
+  <form method="post" action="{{ url_for('settings.profession_update', profession_id=profession.id) }}">
+    {{ csrf() }}
+    <div class="profession-dialog-grid">
+      <label class="field profession-english"><span class="field-title">English <span class="required-star">*</span></span><input name="english_name" type="text" maxlength="180" required autocomplete="off" value="{{ profession.english_name }}" {% if not can_edit %}readonly{% endif %}></label>
+      {% for key in translations %}
+      <label class="field"><span class="field-title">{{ key|capitalize }}</span><input name="{{ key }}" type="text" maxlength="180" autocomplete="off" placeholder="Translation in {{ key|capitalize }}" value="{{ profession[key] or '' }}" {% if not can_edit %}readonly{% endif %}></label>
+      {% endfor %}
+    </div>
+    <div class="profession-dialog-actions">
+      <a class="outline" href="{{ url_for('settings.settings') }}">{{ 'Cancel' if can_edit else 'Close' }}</a>
+      {% if can_edit %}<button class="primary" type="submit">Save changes</button>{% endif %}
+    </div>
+  </form>
+</section>
+{% endblock %}

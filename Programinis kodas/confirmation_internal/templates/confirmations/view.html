@@ -1,0 +1,80 @@
+{% extends "base.html" %}{% set page_css = 'confirmation-view' %}
+{% from "macros.html" import status_chip, csrf, dt with context %}
+{% block title %}Confirmation details{% endblock %}
+{% block crumb %}CONFIRMATION DETAILS{% endblock %}
+{% block heading %}Confirmation details{% endblock %}
+{% block lead %}Recorded employment conditions and approval trail.{% endblock %}
+{% block actions %}
+  {% if record.status in ('approved', 'transferred') %}<a class="outline" href="{{ url_for('documents.page', record_id=record.id) }}">Open document ↗</a>{% endif %}
+  {% if record.status == 'approved' and has_permission(current_user, 'accounts', 'create') and has_permission(current_user, 'confirmations', 'edit') %}
+  <form method="post" action="{{ url_for('confirmations.send_to_sign', record_id=record.id) }}">{{ csrf() }}<button class="primary" type="submit">Send to sign</button></form>
+  {% endif %}
+  {% if record.status == 'pending' and has_permission(current_user, 'confirmations', 'edit') %}<a class="primary" href="{{ url_for('confirmations.review', record_id=record.id) }}">Review confirmation</a>{% endif %}
+{% endblock %}
+{% block content %}
+{% if notice %}<div class="message show" role="status">{{ notice }}</div>{% endif %}
+{% if corrections %}
+<div class="feedback">
+  <h3>Changes required</h3>
+  {% if reason_mode == 'general' and general_reason %}<p class="correction-general-message">{{ general_reason }}</p>{% endif %}
+  <ul>
+    {% for item in corrections %}
+    <li><strong>{% if item.field_name.startswith('attachment:') %}<span>File</span>: <span data-no-translate>{{ item.attachment_filename or 'Uploaded document' }}</span>{% else %}{{ correction_label(item.field_name) }}{% endif %}</strong>{% if reason_mode == 'per_field' and item.note %}: {{ item.note }}{% endif %}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>Confirmation summary</h2>
+      <p>View-only snapshot with individual data fields.</p>
+    </div>
+    <div>{{ status_chip(record.status) }}</div>
+  </div>
+  <dl class="summary-grid">
+    <h3 class="detail-group">Record context</h3>
+    {% for name, value, key in context_items %}
+    <div class="summary-item{% if key in marked %} correction-required{% endif %}"><dt>{{ name }}</dt><dd>{{ value or '—' }}</dd></div>
+    {% endfor %}
+    {% for title, items in groups %}
+    <h3 class="detail-group">{{ title }}</h3>
+    {% for item in items %}
+    <div class="summary-item{% if item.name in marked %} correction-required{% endif %}"><dt>{{ item.label }}</dt><dd>{{ item.value }}</dd></div>
+    {% endfor %}
+    {% endfor %}
+  </dl>
+</section>
+<section class="panel" aria-labelledby="official-information-heading">
+  <div class="panel-head">
+    <div>
+      <h2 id="official-information-heading">Official information and safety</h2>
+      <p>Fixed employment information included in the document.</p>
+    </div>
+  </div>
+  <dl class="summary-grid">
+    <div class="summary-item official-information-item">
+      <dt>Official information for posted workers</dt>
+      <dd>A link to the official national website of the host country, which contains information about posted workers: <a class="legal-reference-link" href="https://www.nllabourauthority.nl/" target="_blank" rel="noopener noreferrer">https://www.nllabourauthority.nl/</a></dd>
+    </div>
+    <div class="summary-item official-information-item">
+      <dt>Safety regulations</dt>
+      <dd>The employee will be informed about the safety regulations that apply at the client before starting the work.</dd>
+    </div>
+  </dl>
+</section>
+<section class="panel">
+  <div class="panel-head"><div><h2>Supporting documents</h2><p>Files attached by the agency or client</p></div></div>
+  <div class="attachment-list">{% include "confirmations/_attachments.html" %}</div>
+</section>
+<section class="panel">
+  <div class="panel-head"><div><h2>Activity history</h2><p>Record-level changes and decisions</p></div></div>
+  <ul class="history-list">
+    {% for item in history %}
+    <li><span class="history-dot"></span><div><div class="history-main">{{ item.action.replace('_', ' ') }} · {{ item.actor or 'System' }}</div><div class="history-time">{{ dt(item.created_at) }}</div></div></li>
+    {% else %}
+    <li>No activity yet.</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

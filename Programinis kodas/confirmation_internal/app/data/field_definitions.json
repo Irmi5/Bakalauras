@@ -1,0 +1,539 @@
+{
+  "fields": [
+    {
+      "name": "first_name",
+      "label": "First name",
+      "type": "text",
+      "required": true,
+      "group": "employee"
+    },
+    {
+      "name": "last_name",
+      "label": "Last name",
+      "type": "text",
+      "required": true,
+      "group": "employee"
+    },
+    {
+      "name": "birth_date",
+      "label": "Date of birth",
+      "type": "date",
+      "required": true,
+      "group": "employee"
+    },
+    {
+      "name": "birth_place",
+      "label": "Place of birth",
+      "type": "text",
+      "required": true,
+      "group": "employee"
+    },
+    {
+      "name": "residential_street",
+      "label": "Home address — street and number",
+      "type": "text",
+      "required": true,
+      "group": "employee"
+    },
+    {
+      "name": "residential_city",
+      "label": "Home city",
+      "type": "text",
+      "required": true,
+      "group": "employee"
+    },
+    {
+      "name": "residential_postal_code",
+      "label": "Home postal code",
+      "type": "text",
+      "required": true,
+      "group": "employee"
+    },
+    {
+      "name": "residential_country",
+      "label": "Home country",
+      "type": "text",
+      "required": true,
+      "group": "employee"
+    },
+    {
+      "name": "nl_housing_street",
+      "label": "Accommodation in the Netherlands — street and number",
+      "type": "text",
+      "required": true,
+      "group": "employee"
+    },
+    {
+      "name": "nl_housing_city",
+      "label": "Accommodation city in the Netherlands",
+      "type": "text",
+      "required": true,
+      "group": "employee"
+    },
+    {
+      "name": "nl_housing_postal_code",
+      "label": "Accommodation postal code in the Netherlands",
+      "type": "text",
+      "required": true,
+      "group": "employee"
+    },
+    {
+      "name": "nl_registered",
+      "label": "Registered as a resident in the Netherlands",
+      "type": "yesno",
+      "required": true,
+      "group": "employee"
+    },
+    {
+      "name": "bsn",
+      "label": "BSN number",
+      "type": "text",
+      "required": false,
+      "group": "employee"
+    },
+    {
+      "name": "phone",
+      "label": "Phone number",
+      "type": "tel",
+      "required": false,
+      "group": "employee"
+    },
+    {
+      "name": "email",
+      "label": "Email address",
+      "type": "email",
+      "required": true,
+      "group": "employee"
+    },
+    {
+      "name": "iban",
+      "label": "Bank account (IBAN)",
+      "type": "text",
+      "required": false,
+      "group": "employee"
+    },
+    {
+      "name": "bank_name",
+      "label": "Bank name",
+      "type": "text",
+      "required": false,
+      "group": "employee"
+    },
+    {
+      "name": "bank_swift",
+      "label": "SWIFT / BIC",
+      "type": "text",
+      "required": false,
+      "group": "employee"
+    },
+    {
+      "name": "doc_id_copy",
+      "label": "ID copy required",
+      "type": "yesno",
+      "required": true,
+      "group": "employee"
+    },
+    {
+      "name": "doc_medical",
+      "label": "Medical examination required",
+      "type": "yesno",
+      "required": false,
+      "group": "employee"
+    },
+    {
+      "name": "doc_lb",
+      "label": "LB declaration required",
+      "type": "yesno",
+      "required": false,
+      "group": "employee"
+    },
+    {
+      "name": "doc_vca",
+      "label": "VCA or other certificates required",
+      "type": "yesno",
+      "required": false,
+      "group": "employee"
+    },
+    {
+      "name": "required_documents_notes",
+      "label": "Other required documents",
+      "type": "text",
+      "required": false,
+      "group": "employee"
+    },
+    {
+      "name": "work_address",
+      "label": "Workplace street and number",
+      "type": "text",
+      "required": true,
+      "group": "assignment"
+    },
+    {
+      "name": "work_city",
+      "label": "Workplace city",
+      "type": "text",
+      "required": true,
+      "group": "assignment"
+    },
+    {
+      "name": "work_postal_code",
+      "label": "Workplace postal code",
+      "type": "text",
+      "required": true,
+      "group": "assignment"
+    },
+    {
+      "name": "work_country",
+      "label": "Workplace country",
+      "type": "text",
+      "required": true,
+      "group": "assignment"
+    },
+    {
+      "name": "client_contact_name",
+      "label": "(End) Client contact full name",
+      "type": "text",
+      "required": true,
+      "group": "assignment"
+    },
+    {
+      "name": "client_contact_email",
+      "label": "(End) Client contact email",
+      "type": "email",
+      "required": true,
+      "group": "assignment"
+    },
+    {
+      "name": "client_contact_phone",
+      "label": "Client contact telephone",
+      "type": "tel",
+      "required": true,
+      "group": "assignment"
+    },
+    {
+      "name": "start_date",
+      "label": "Assignment start date",
+      "type": "date",
+      "required": true,
+      "group": "assignment"
+    },
+    {
+      "name": "end_date",
+      "label": "Assignment end date (if known)",
+      "type": "date",
+      "required": false,
+      "group": "assignment"
+    },
+    {
+      "name": "workday_from",
+      "label": "Usual workdays — from",
+      "type": "weekday",
+      "required": true,
+      "group": "assignment"
+    },
+    {
+      "name": "workday_to",
+      "label": "Usual workdays — through",
+      "type": "weekday",
+      "required": true,
+      "group": "assignment"
+    },
+    {
+      "name": "worktime_start",
+      "label": "Usual daily start time",
+      "type": "time",
+      "required": true,
+      "group": "assignment"
+    },
+    {
+      "name": "worktime_end",
+      "label": "Usual daily end time",
+      "type": "time",
+      "required": true,
+      "group": "assignment"
+    },
+    {
+      "name": "hours_week",
+      "label": "Regular hours per week",
+      "type": "number",
+      "required": true,
+      "group": "assignment"
+    },
+    {
+      "name": "cla",
+      "label": "Applicable CLA or client arrangement",
+      "type": "text",
+      "required": true,
+      "group": "assignment"
+    },
+    {
+      "name": "position",
+      "label": "Exact job title",
+      "type": "text",
+      "required": true,
+      "group": "assignment"
+    },
+    {
+      "name": "salary_group",
+      "label": "Salary group / experience level",
+      "type": "text",
+      "required": true,
+      "group": "assignment"
+    },
+    {
+      "name": "assignment_experience",
+      "label": "Experience in this assignment",
+      "type": "yesno",
+      "required": false,
+      "group": "assignment"
+    },
+    {
+      "name": "experience_months_12",
+      "label": "Months of experience in last 12 months",
+      "type": "number",
+      "required": false,
+      "group": "assignment"
+    },
+    {
+      "name": "remuneration_basis",
+      "label": "Basic hirer remuneration basis",
+      "type": "text",
+      "required": false,
+      "group": "assignment"
+    },
+    {
+      "name": "gross_hourly_salary",
+      "label": "Actual gross pay per hour (€)",
+      "type": "number",
+      "required": true,
+      "group": "pay"
+    },
+    {
+      "name": "net_hourly_salary",
+      "label": "Actual net pay per hour (€)",
+      "type": "number",
+      "required": true,
+      "group": "pay"
+    },
+    {
+      "name": "time_reduction",
+      "label": "Time reduction applies",
+      "type": "yesno",
+      "required": false,
+      "group": "pay"
+    },
+    {
+      "name": "time_reduction_percent",
+      "label": "Time reduction factor (%)",
+      "type": "number",
+      "required": false,
+      "group": "pay"
+    },
+    {
+      "name": "payment_period",
+      "label": "Official payment period",
+      "type": "period",
+      "required": false,
+      "group": "pay"
+    },
+    {
+      "name": "overtime_allowance",
+      "label": "Overtime allowance applies",
+      "type": "yesno",
+      "required": false,
+      "group": "pay"
+    },
+    {
+      "name": "irregular_allowance",
+      "label": "Irregular-hours allowance applies",
+      "type": "yesno",
+      "required": false,
+      "group": "pay"
+    },
+    {
+      "name": "shift_allowance",
+      "label": "Shift allowance applies",
+      "type": "yesno",
+      "required": false,
+      "group": "pay"
+    },
+    {
+      "name": "bad_conditions_allowance",
+      "label": "Compensation for poor working conditions",
+      "type": "yesno",
+      "required": false,
+      "group": "pay"
+    },
+    {
+      "name": "one_off_payment",
+      "label": "One-off payment applies",
+      "type": "yesno",
+      "required": false,
+      "group": "pay"
+    },
+    {
+      "name": "year_end_bonus",
+      "label": "Year-end bonus applies",
+      "type": "yesno",
+      "required": false,
+      "group": "pay"
+    },
+    {
+      "name": "travel_costs",
+      "label": "Travel-cost reimbursement applies",
+      "type": "yesno",
+      "required": false,
+      "group": "pay"
+    },
+    {
+      "name": "travel_cost_amount",
+      "label": "Travel-cost rate (€)",
+      "type": "number",
+      "required": false,
+      "group": "pay"
+    },
+    {
+      "name": "travel_cost_unit",
+      "label": "Travel-cost unit",
+      "type": "travelunit",
+      "required": false,
+      "group": "pay"
+    },
+    {
+      "name": "travel_time",
+      "label": "Travel-time allowance applies",
+      "type": "yesno",
+      "required": false,
+      "group": "pay"
+    },
+    {
+      "name": "travel_time_amount",
+      "label": "Travel-time rate (€)",
+      "type": "number",
+      "required": false,
+      "group": "pay"
+    },
+    {
+      "name": "travel_time_unit",
+      "label": "Travel-time rate unit",
+      "type": "travelunit",
+      "required": false,
+      "group": "pay"
+    },
+    {
+      "name": "other_fee_1",
+      "label": "Other untaxable fee 1 — description",
+      "type": "text",
+      "required": false,
+      "group": "pay"
+    },
+    {
+      "name": "other_fee_1_amount",
+      "label": "Other untaxable fee 1 — amount (€)",
+      "type": "number",
+      "required": false,
+      "group": "pay"
+    },
+    {
+      "name": "other_fee_2",
+      "label": "Other untaxable fee 2 — description",
+      "type": "text",
+      "required": false,
+      "group": "pay"
+    },
+    {
+      "name": "other_fee_2_amount",
+      "label": "Other untaxable fee 2 — amount (€)",
+      "type": "number",
+      "required": false,
+      "group": "pay"
+    },
+    {
+      "name": "holiday_days",
+      "label": "Annual holiday entitlement (days)",
+      "type": "number",
+      "required": false,
+      "group": "pay",
+      "fixed_text": "Determined in accordance with the applicable and currently effective CLA"
+    },
+    {
+      "name": "holiday_allowance_percent",
+      "label": "Holiday allowance (%)",
+      "type": "number",
+      "required": false,
+      "group": "pay",
+      "fixed_text": "Determined in accordance with the applicable and currently effective CLA"
+    },
+    {
+      "name": "public_holiday_terms",
+      "label": "Public holiday pay terms",
+      "type": "textarea",
+      "required": false,
+      "group": "pay",
+      "fixed_text": "there is a right to continued payment of the agreed wage on Dutch public holidays if the employee is deemed to perform work on that public holiday on the basis of a stable work pattern"
+    },
+    {
+      "name": "date_of_issue",
+      "label": "Date of issue",
+      "type": "date",
+      "required": true,
+      "group": "notes"
+    },
+    {
+      "name": "agency_notes",
+      "label": "Agency comments for personnel",
+      "type": "textarea",
+      "required": false,
+      "group": "notes"
+    },
+    {
+      "name": "end_client_kvk",
+      "label": "End client KVK number",
+      "type": "text",
+      "required": false,
+      "group": "assignment"
+    },
+    {
+      "name": "end_client_btw",
+      "label": "End client BTW number",
+      "type": "text",
+      "required": false,
+      "group": "assignment"
+    }
+  ],
+  "required": [
+    "first_name",
+    "last_name",
+    "birth_date",
+    "birth_place",
+    "residential_street",
+    "residential_city",
+    "residential_postal_code",
+    "residential_country",
+    "nl_housing_street",
+    "nl_housing_city",
+    "nl_housing_postal_code",
+    "nl_registered",
+    "email",
+    "work_address",
+    "work_city",
+    "work_postal_code",
+    "work_country",
+    "client_contact_name",
+    "client_contact_email",
+    "client_contact_phone",
+    "start_date",
+    "workday_from",
+    "workday_to",
+    "worktime_start",
+    "worktime_end",
+    "hours_week",
+    "cla",
+    "position",
+    "salary_group",
+    "gross_hourly_salary",
+    "net_hourly_salary",
+    "date_of_issue",
+    "doc_id_copy"
+  ]
+}

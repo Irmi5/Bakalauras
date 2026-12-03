@@ -1,0 +1,64 @@
+{% extends "base.html" %}{% set page_css = 'organizations' %}
+{% from "macros.html" import csrf with context %}
+{% block title %}Organizations{% endblock %}
+{% block crumb %}ORGANIZATIONS{% endblock %}
+{% block heading %}Organizations{% endblock %}
+{% block lead %}Create and manage end clients, agencies and clients.{% endblock %}
+{% block actions %}{% if has_permission(current_user, 'accounts', 'view') %}<a href="{{ url_for('accounts.accounts') }}" class="outline">User accounts</a>{% endif %}{% endblock %}
+{% set can_create = has_permission(current_user, 'organizations', 'create') %}
+{% set can_edit = has_permission(current_user, 'organizations', 'edit') %}
+{% macro edit_link(kind, item) %}{% if can_edit %}<a class="secondary" href="{{ url_for('organizations.edit', kind=kind, org_id=item.id) }}">Edit</a>{% endif %}{% endmacro %}
+{% block content %}
+<div class="notice">Clients can be their own end clients, or have a different end client. Add agencies and clients here, then assign access to accounts.</div>
+<div class="org-grid">
+  <section class="panel review-card">
+    <h2>End clients</h2>
+    <p class="mini-info">Add the final client for an existing client. Legal identifiers are entered in confirmations.</p>
+    {% if can_create %}
+    <form class="quick-form" method="post" action="{{ url_for('organizations.create') }}">
+      {{ csrf() }}<input type="hidden" name="type" value="end_client">
+      <label class="field"><span class="field-title">Client <span class="required-star">*</span></span>
+        <select name="client_id" required><option value="">Choose client</option>{% for c in active_clients %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select></label>
+      <label class="field"><span class="field-title">End client name <span class="required-star">*</span></span><input name="name" maxlength="180" required></label>
+      <button class="primary" type="submit">+ Add end client</button>
+    </form>
+    {% endif %}
+    <div class="org-list" tabindex="0" role="region" aria-label="End clients list">
+      {% for x in end_clients %}
+      <div class="org-item"><div><div class="table-title">{{ x.name }}</div><div class="table-sub">{{ x.client.name }}{% if x.is_same_as_client %} · Same as client{% endif %} · {{ 'Active' if x.is_active else 'Inactive' }}</div></div>{{ edit_link('end_client', x) }}</div>
+      {% else %}<p class="mini-info">No organizations yet.</p>{% endfor %}
+    </div>
+  </section>
+  <section class="panel review-card">
+    <h2>Agencies</h2>
+    <p class="mini-info">Recruitment agencies that prepare employee details.</p>
+    {% if can_create %}
+    <form class="quick-form" method="post" action="{{ url_for('organizations.create') }}">
+      {{ csrf() }}<input type="hidden" name="type" value="agency">
+      <label class="field"><span class="field-title">Agency name <span class="required-star">*</span></span><input name="name" maxlength="180" placeholder="Agency legal name" required></label>
+      <label class="field"><span class="field-title">Employer <span class="required-star">*</span></span>
+        <select name="employer_id" required><option value="">Choose employer</option>{% for e in active_employers %}<option value="{{ e.id }}">{{ e.name }}</option>{% endfor %}</select></label>
+      <button class="primary" type="submit">+ Add agency</button>
+    </form>
+    {% endif %}
+    <div class="org-list" tabindex="0" role="region" aria-label="Agencies list">
+      {% for x in agencies %}
+      <div class="org-item"><div><div class="table-title">{{ x.name }}</div><div class="table-sub">Employer: {{ x.employer.name if x.employer else 'Not assigned' }} · {{ 'Active' if x.is_active else 'Inactive' }}</div></div>{{ edit_link('agency', x) }}</div>
+      {% else %}<p class="mini-info">No organizations yet.</p>{% endfor %}
+    </div>
+  </section>
+  <section class="panel review-card">
+    <h2>Clients</h2>
+    <p class="mini-info">Create a client with an optional agency, then set its final end client.</p>
+    {% if can_create %}
+      {% set form_employers = active_employers %}{% set form_agencies = active_agencies %}{% set return_to = none %}
+      {% include "organizations/_client_form.html" %}
+    {% endif %}
+    <div class="org-list" tabindex="0" role="region" aria-label="Clients list">
+      {% for x in clients %}
+      <div class="org-item"><div><div class="table-title">{{ x.name }}</div><div class="table-sub">Employer: {{ x.employer.name if x.employer else 'Not assigned' }} · {{ 'Agency: ' ~ x.agency.name if x.agency else 'Direct client' }} · {{ x.end_clients|map(attribute='name')|join(', ') or 'No end client' }} · {{ 'Active' if x.is_active else 'Inactive' }}</div></div>{{ edit_link('client', x) }}</div>
+      {% else %}<p class="mini-info">No organizations yet.</p>{% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

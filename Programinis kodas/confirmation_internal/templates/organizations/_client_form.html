@@ -1,0 +1,25 @@
+{# Expects: form_employers, form_agencies, return_to (optional) #}
+<form class="quick-form client-create-form" method="post" action="{{ url_for('organizations.create') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="type" value="client">
+  {% if return_to %}<input type="hidden" name="return_to" value="{{ return_to }}">{% endif %}
+  <label class="field"><span class="field-title">Client name <span class="required-star">*</span></span><input name="name" maxlength="180" required></label>
+  <label class="field"><span class="field-title">Employer <span class="required-star">*</span></span>
+    <select name="employer_id" required><option value="">Choose employer</option>{% for e in form_employers %}<option value="{{ e.id }}">{{ e.name }}</option>{% endfor %}</select></label>
+  <label class="field"><span class="field-title">Agency (optional)</span>
+    <select name="agency_id"><option value="">No agency (direct client)</option>
+      {% for employer_name, items in form_agencies|groupby('employer.name') %}
+      <optgroup label="{{ employer_name }}">{% for a in items %}<option value="{{ a.id }}">{{ a.name }}</option>{% endfor %}</optgroup>
+      {% endfor %}
+    </select></label>
+  <p class="mini-info">The agency must belong to the selected employer.</p>
+  <fieldset class="account-permission-fieldset">
+    <legend>End client <span class="required-star">*</span></legend>
+    <div class="account-permission-choices">
+      <label><input type="radio" name="end_client_mode" value="same" checked> Same as client</label>
+      <label><input type="radio" name="end_client_mode" value="different"> Create a different end client</label>
+    </div>
+  </fieldset>
+  <label class="field end-client-name"><span class="field-title">End client name <span class="required-star">*</span></span><input name="end_client_name" maxlength="180"></label>
+  <button class="primary" type="submit">{{ 'Save client & select' if return_to else '+ Add client' }}</button>
+</form>

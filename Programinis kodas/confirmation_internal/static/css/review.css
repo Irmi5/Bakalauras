@@ -1,0 +1,43 @@
+@import url('root.css?v=42');
+
+.review-attachment-entry {
+    padding: 10px;
+    border: 1px solid #dfecee;
+    border-radius: 11px;
+    background: #fbfefe;
+}
+
+.review-attachment-entry .review-attachment-download {
+    display: inline-block;
+    margin: 8px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #037f8b;
+}
+
+.review-attachment-entry .check-field {
+    width: 100%;
+    background: #fff;
+}
+
+.review-page-actions {
+    margin-top: 22px;
+}
+
+/* Reason fields follow the chosen reason mode without JavaScript */
+.review-form #review-general-reason {
+    display: none;
+    margin-top: 12px;
+}
+
+.review-form:has(#reason-mode-general:checked) #review-general-reason {
+    display: flex;
+}
+
+.review-form .review-field-reason {
+    display: none;
+}
+
+.review-form:has(#reason-mode-per-field:checked) .review-field-entry:has(> .check-field input:checked) .review-field-reason {
+    display: flex;
+}

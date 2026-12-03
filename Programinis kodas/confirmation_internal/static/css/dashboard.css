@@ -1,0 +1,22 @@
+@import url('root.css?v=42');
+
+#confirmation-rows .overview-reference-link {
+    color: inherit;
+    text-decoration: none;
+}
+
+#confirmation-rows .overview-reference-link:focus-visible {
+    outline: 2px solid #0391a0;
+    outline-offset: 3px;
+    border-radius: 2px;
+}
+
+@media (max-width: 750px) {
+    #confirmation-rows tr.overview-record {
+        cursor: pointer;
+    }
+
+    #confirmation-rows tr.overview-record:active td {
+        background: #ebf8f8;
+    }
+}

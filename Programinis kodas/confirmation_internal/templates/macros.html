@@ -1,0 +1,51 @@
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro status_chip(status) %}<span class="badge {{ status }}">{{ status_labels.get(status, status or '—') }}</span>{% endmacro %}
+
+{% macro dt(value) %}{{ value.strftime('%Y-%m-%d %H:%M') if value else '—' }}{% endmacro %}
+
+{% macro confirmation_rows(rows, overview=false) %}
+  {% for r in rows %}
+  {% set review = r.status == 'pending' and has_permission(current_user, 'confirmations', 'edit') %}
+  {% set href = url_for('confirmations.review', record_id=r.id) if review else url_for('confirmations.view', record_id=r.id) %}
+  <tr{% if overview %} class="overview-record"{% endif %}>
+    <td>
+      <div class="table-title">{% if overview %}<a class="overview-reference-link" href="{{ href }}">{{ r.reference_code or '#' ~ r.id }}</a>{% else %}{{ r.reference_code or '#' ~ r.id }}{% endif %}</div>
+      <div class="table-sub">{{ 'Based on previous record' if r.previous_id else 'Individual record' }}</div>
+    </td>
+    <td>{{ ([r.first_name, r.last_name]|select|join(' ')) or 'Incomplete employee' }}</td>
+    <td><div class="table-title">{{ r.client_name }}</div><div class="table-sub">{{ r.end_client_name }}</div></td>
+    <td>{{ status_chip(r.status) }}</td>
+    <td>{{ dt(r.updated_at) }}</td>
+    <td><a class="secondary" href="{{ href }}">{{ 'Review' if review else 'View' }}</a></td>
+  </tr>
+  {% else %}
+  <tr><td colspan="6" class="empty">No confirmations found.</td></tr>
+  {% endfor %}
+{% endmacro %}
+
+{% macro permission_matrix(prefix, sections, rights, disabled=false) %}
+<div class="permission-matrix">
+  <div class="permission-matrix-head"><span>Section</span><span>View</span><span>Create</span><span>Edit</span><span>Delete</span></div>
+  {% for key, title in sections %}
+  <div class="permission-matrix-row"><span>{{ title }}</span>
+    {% for action in ('view', 'create', 'edit', 'delete') %}
+    <label aria-label="{{ title }}: {{ action }}"><input type="checkbox" name="{{ prefix }}{{ key }}__{{ action }}" value="1" {% if disabled or rights.get(key, {}).get(action) %}checked{% endif %} {% if disabled %}disabled{% endif %}><span class="sr-only">{{ action }}</span></label>
+    {% endfor %}
+  </div>
+  {% endfor %}
+</div>
+{% endmacro %}
+
+{% macro portfolio_options(prefix, employers, selected) %}
+<div class="portfolio-options">
+  {% for name in ('RETIVA', 'RINOTA', 'RINTEMA', 'COSTERRA') %}
+    {% set match = employers|selectattr('name', 'upper_equals', name)|list %}
+    {% if match %}
+    <label class="portfolio-option"><input type="checkbox" name="{{ prefix }}portfolio_ids" value="{{ match[0].id }}" {% if match[0].id in selected %}checked{% endif %}><span>{{ name }}</span></label>
+    {% else %}
+    <span class="portfolio-unavailable">{{ name }} · Unavailable</span>
+    {% endif %}
+  {% endfor %}
+</div>
+{% endmacro %}

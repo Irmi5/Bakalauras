@@ -1,0 +1,100 @@
+{% extends "base.html" %}{% set page_css = 'employees' %}
+{% from "macros.html" import status_chip with context %}
+{% set folder_svg %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10H3z"/><path d="M3 10h18"/></svg>{% endset %}
+{% set user_svg %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>{% endset %}
+{% set doc_svg %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>{% endset %}
+{% macro day(value) %}{{ value.strftime('%Y-%m-%d') if value else '—' }}{% endmacro %}
+{% block title %}Employees{% endblock %}
+{% block crumb %}EMPLOYEES{% endblock %}
+{% block heading %}Employees{% endblock %}
+{% block lead %}Browse portfolios or search employees and companies across all accessible folders. Open an employee to view their documents and assignment history.{% endblock %}
+{% block actions %}{% if has_permission(current_user, 'confirmations', 'view') %}<a href="{{ url_for('confirmations.confirmations') }}" class="outline">Confirmations</a>{% endif %}{% endblock %}
+{% block content %}
+<section class="panel browser-panel">
+  <div class="panel-head">
+    <div><h2>{{ title }}</h2><p>{{ description }}</p></div>
+    {% if level == 'search' %}<strong class="directory-count">{{ results|length }}{{ '+' if has_more }} results</strong>
+    {% elif level != 'details' %}<strong class="directory-count">{{ items|length }}{{ '+' if has_more }} {{ title|lower }}</strong>{% endif %}
+  </div>
+  <div class="browser-toolbar">
+    {% if back_url %}<a class="outline browser-back" href="{{ back_url }}">Back</a>{% endif %}
+    <nav class="browser-breadcrumbs" aria-label="Folder location">
+      {% for name, url in crumbs %}
+        {% if not loop.first %}<span class="browser-separator" aria-hidden="true">›</span>{% endif %}
+        {% if url and not loop.last %}<a class="browser-crumb" href="{{ url }}">{{ name }}</a>{% else %}<span class="browser-crumb is-current">{{ name }}</span>{% endif %}
+      {% endfor %}
+    </nav>
+    {% if level != 'details' %}
+    <form method="get" action="{{ url_for('employees.employees') }}" role="search">
+      <input class="search-input" type="search" name="q" value="{{ query }}" minlength="2" maxlength="120" placeholder="Search employees or companies everywhere" aria-label="Search employees and companies across all portfolios">
+    </form>
+    {% endif %}
+  </div>
+  <div class="directory-groups">
+    {% if level == 'search' %}
+      {% if results %}
+      <div class="browser-folders">
+        {% for item in results %}
+        <a class="browser-folder browser-search-result" href="{{ item.url }}"><span class="browser-folder-icon{% if item.person %} is-person{% endif %}">{{ user_svg if item.person else folder_svg }}</span><span class="browser-folder-copy"><span class="browser-result-type">{{ item.kind }}</span><strong>{{ item.name }}</strong>{% if item.detail %}<span>{{ item.detail }}</span>{% endif %}</span><span class="browser-chevron" aria-hidden="true">›</span></a>
+        {% endfor %}
+      </div>
+      {% if has_more %}<p class="browser-search-note">Showing the first matches. Refine your search for more precise results.</p>{% endif %}
+      {% else %}<p class="browser-empty">No employees or companies match your search.</p>{% endif %}
+    {% elif level == 'details' %}
+      {% set employee = detail.employee %}
+      <section class="browser-person-card"><div class="browser-avatar">{{ user_svg }}</div><div><h3>{{ employee.full_name or 'Unnamed employee' }}</h3><div class="browser-small">{{ employee.employee_code }} · {{ employer.name }}</div></div></section>
+      <section class="browser-detail-section">
+        <div class="browser-section-heading"><h3>Documents</h3><span class="browser-section-count">{{ detail.attachments|length + detail.published|length }}</span></div>
+        <div class="browser-document-list">
+          {% for record in detail.published %}
+          <div class="browser-document"><span class="browser-document-icon">{{ doc_svg }}</span><span class="browser-document-copy"><strong>{{ record.reference_code or 'Confirmation ' ~ record.id }} · PDF</strong><small>{{ record.client_name }} · {{ day(record.approved_at or record.updated_at) }}</small></span><a class="secondary" href="{{ url_for('employees.employee_document', record_id=record.id, employee_id=employee.id, employer_id=employer.id, format='pdf') }}" target="_blank" rel="noopener">Open PDF</a></div>
+          {% endfor %}
+          {% for file in detail.attachments %}
+          <div class="browser-document"><span class="browser-document-icon">{{ doc_svg }}</span><span class="browser-document-copy"><strong data-no-translate>{{ file.filename }}</strong><small>{{ file.client_name }} · {{ day(file.created_at) }} · {{ 'Employee ID' if file.document_type == 'employee_id' else 'Supporting document' }}</small></span><a class="secondary" href="{{ url_for('employees.employee_file', attachment_id=file.id, employee_id=employee.id, employer_id=employer.id) }}">Download</a></div>
+          {% endfor %}
+          {% if not detail.published and not detail.attachments %}<p class="browser-empty">No documents available for this employee.</p>{% endif %}
+        </div>
+      </section>
+      <section class="browser-detail-section">
+        <div class="browser-section-heading"><h3>Assignments and confirmation history</h3><span class="browser-section-count">{{ detail.records|length }}</span></div>
+        <div class="browser-history-list">
+          {% for record in detail.records %}
+          <div class="browser-history-row">
+            <div><strong>{{ [record.client_name, record.end_client_name]|select|join(' / ') }}</strong>
+              <div class="browser-small">{{ record.reference_code or '' }} · {{ record.position or '' }}</div>
+              <div class="browser-small">{{ day(record.history_start_date or record.start_date) }} – {{ day(record.history_end_date or record.end_date) }}</div></div>
+            <div class="browser-history-status">{{ status_chip(record.status) }}{% if record.is_current %}<span class="badge approved">Current</span>{% endif %}{% if record.client_id == client.id %}<span class="browser-selected-client">Selected client</span>{% endif %}</div>
+            {% if has_permission(current_user, 'confirmations', 'view') %}<a class="secondary" href="{{ url_for('confirmations.view', record_id=record.id) }}">View confirmation</a>{% endif %}
+          </div>
+          {% else %}<p class="browser-empty">No assignments yet.</p>{% endfor %}
+        </div>
+      </section>
+      <section class="browser-detail-section">
+        <div class="browser-section-heading"><h3>Employee information</h3></div>
+        <div class="browser-profile-grid">
+          <div><span>Employee code</span><strong>{{ employee.employee_code or '—' }}</strong></div>
+          <div><span>Portfolio</span><strong>{{ employer.name }}</strong></div>
+          <div><span>Selected client</span><strong>{{ client.name }}</strong></div>
+          <div><span>Agency</span><strong>{{ agency.name if agency else 'Direct clients' }}</strong></div>
+          {% if detail.latest and detail.latest.email %}<div><span>Email</span><strong>{{ detail.latest.email }}</strong></div>{% endif %}
+          {% if detail.latest and detail.latest.phone %}<div><span>Phone</span><strong>{{ detail.latest.phone }}</strong></div>{% endif %}
+        </div>
+      </section>
+    {% else %}
+      {% if query %}<p class="browser-empty">Enter at least two characters to search employees and companies across every folder.</p>{% endif %}
+      <div class="browser-folders">
+        {% for item in items %}
+        <a class="browser-folder" href="{{ item.url }}"><span class="browser-folder-icon{% if item.person %} is-person{% endif %}">{{ user_svg if item.person else folder_svg }}</span><span class="browser-folder-copy"><strong>{{ item.name }}</strong>{% if item.detail %}<span>{{ item.detail }}</span>{% endif %}</span><span class="browser-chevron" aria-hidden="true">›</span></a>
+        {% endfor %}
+      </div>
+      {% if not items %}<p class="browser-empty">No items found in this folder.</p>{% endif %}
+      {% if level == 'employees' and (has_more or previous_url) %}
+      <div class="browser-load-more">
+        {% if previous_url %}<a class="outline" href="{{ previous_url }}">Previous page</a>{% endif %}
+        {% if has_more %}<a class="outline" href="{{ next_url }}">Next page</a>{% endif %}
+      </div>
+      {% endif %}
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

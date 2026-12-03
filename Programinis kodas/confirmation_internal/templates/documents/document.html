@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% set page_css = 'document' %}
+{% block title %}Employment conditions document{% endblock %}
+{% block crumb %}EMPLOYMENT CONDITIONS DOCUMENT{% endblock %}
+{% block heading %}Employment conditions document{% endblock %}
+{% block lead %}The approved record is preserved as a document snapshot.{% endblock %}
+{% block actions %}
+  <a class="outline" href="{{ url_for('documents.page', record_id=record.id, lang='en') }}" {% if lang == 'en' %}aria-current="true"{% endif %}>EN</a>
+  <a class="outline" href="{{ url_for('documents.page', record_id=record.id, lang='nl') }}" {% if lang == 'nl' %}aria-current="true"{% endif %}>NL</a>
+  <a class="primary" href="{{ frame_url }}" target="_blank" rel="noopener">Print / Save as PDF</a>
+  {% if has_pdf %}<a class="outline" href="{{ pdf_url }}">Download PDF</a>{% endif %}
+  <a class="outline" href="{{ url_for('confirmations.view', record_id=record.id) }}">View record</a>
+{% endblock %}
+{% block content %}
+<div class="notice">This is a read-only confirmation document. The PDF is shown below for Retiva confirmations. Use the PDF viewer to print. No signatures are added automatically.</div>
+{% if not has_pdf %}<div class="message show">Server-side PDF download is optional. Use Print / Save as PDF to export the confirmation.</div>{% endif %}
+<iframe class="print-frame" title="Employment conditions document" src="{{ frame_url }}"></iframe>
+{% endblock %}

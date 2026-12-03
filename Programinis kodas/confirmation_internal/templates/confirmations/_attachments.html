@@ -1,0 +1,13 @@
+{% set icon %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>{% endset %}
+{% for entry in attachments %}{% set item = entry.file %}
+<div class="attachment-entry{% if entry.needs_correction %} needs-correction{% endif %}">
+  <span class="attachment-file-icon">{{ icon }}</span>
+  <span class="attachment-file-meta">
+    <a class="attachment-file-name" href="{{ url_for('attachments.download', attachment_id=item.id) }}" title="Download {{ item.filename }}" data-no-translate>{{ item.filename }}</a>
+    <span class="attachment-file-size">{{ 'Employee ID' if item.document_type == 'employee_id' else 'Supporting document' }} · {{ (item.size_bytes / 1024)|round(0, 'ceil')|int ~ ' KB' if item.size_bytes < 1048576 else '%.1f MB'|format(item.size_bytes / 1048576) }} · Attached</span>
+    {% if entry.needs_correction %}<span class="attachment-correction-label">Needs correction</span>{% endif %}
+  </span>
+</div>
+{% else %}
+<div class="attachment-empty">No supporting documents attached.</div>
+{% endfor %}

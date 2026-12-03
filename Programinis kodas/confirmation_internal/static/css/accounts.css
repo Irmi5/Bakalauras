@@ -1,0 +1,42 @@
+@import url('root.css?v=42');
+/* Role-dependent parts of the create form follow the chosen role without JavaScript */
+.account-create-form .scoped-field,
+.account-create-form .role-internal,
+.account-create-form .role-matrix,
+.review-card .quick-create.role-agentura,
+.review-card .quick-create.role-klientas {
+    display: none;
+}
+
+.account-create-form:has(input[name="role"][value="agentura"]:checked) .role-agentura,
+.account-create-form:has(input[name="role"][value="klientas"]:checked) .role-klientas {
+    display: block;
+}
+
+.account-create-form:has(input[name="role"][value="admin"]:checked) .role-internal,
+.account-create-form:has(input[name="role"][value="personalas"]:checked) .role-internal,
+.account-create-form:has(input[name="role"][value="kam"]:checked) .role-internal {
+    display: block;
+}
+
+.account-create-form:has(input[name="role"][value="admin"]:checked) .role-matrix-admin,
+.account-create-form:has(input[name="role"][value="personalas"]:checked) .role-matrix-personalas,
+.account-create-form:has(input[name="role"][value="kam"]:checked) .role-matrix-kam,
+.account-create-form:has(input[name="role"][value="agentura"]:checked) .role-matrix-agentura,
+.account-create-form:has(input[name="role"][value="klientas"]:checked) .role-matrix-klientas {
+    display: block;
+}
+
+.review-card:has(input[name="role"][value="agentura"]:checked) .quick-create.role-agentura,
+.review-card:has(input[name="role"][value="klientas"]:checked) .quick-create.role-klientas {
+    display: block;
+}
+
+/* End client name only when "Create a different end client" is chosen */
+.client-create-form .end-client-name {
+    display: none;
+}
+
+.client-create-form:has(input[name="end_client_mode"][value="different"]:checked) .end-client-name {
+    display: flex;
+}

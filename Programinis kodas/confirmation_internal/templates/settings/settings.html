@@ -1,0 +1,115 @@
+{% extends "base.html" %}{% set page_css = 'settings' %}
+{% from "macros.html" import csrf with context %}
+{% block title %}Settings{% endblock %}
+{% block crumb %}SETTINGS{% endblock %}
+{% block overline %}Workspace preferences{% endblock %}
+{% block heading %}Settings{% endblock %}
+{% block lead %}Manage the standardized data used when preparing employment confirmations.{% endblock %}
+{% block content %}
+<nav class="settings-tabs" aria-label="Settings categories">
+  <a class="settings-tab{% if tab == 'professions' %} active{% endif %}" href="{{ url_for('settings.settings') }}" {% if tab == 'professions' %}aria-current="page"{% endif %}>Professions</a>
+  <a class="settings-tab{% if tab == 'cla' %} active{% endif %}" href="{{ url_for('settings.settings', tab='cla') }}" {% if tab == 'cla' %}aria-current="page"{% endif %}>CLA</a>
+</nav>
+
+{% if tab == 'professions' %}
+<section class="panel settings-panel">
+  <div class="panel-head">
+    <div><h2>Professions</h2><p>Maintain job titles and translations.</p></div>
+    <span class="settings-count">{{ profession_total }} profession{{ '' if profession_total == 1 else 's' }}</span>
+  </div>
+  <div class="settings-main">
+    {% if can_create %}
+    <form class="profession-add-row" method="post" action="{{ url_for('settings.profession_create') }}">
+      {{ csrf() }}
+      <label class="field" for="new-profession-english"><span class="field-title">New profession (English) <span class="required-star">*</span></span><input id="new-profession-english" name="english_name" type="text" maxlength="180" required autocomplete="off" placeholder="e.g. Warehouse operative"></label>
+      <button type="submit" class="primary">Add profession</button>
+    </form>
+    {% endif %}
+    <div class="profession-list-heading">
+      <h3>Professions list</h3>
+      <form method="get" action="{{ url_for('settings.settings') }}" role="search"><input class="search-input" type="search" name="q" value="{{ search }}" aria-label="Search professions" placeholder="Search by English name…" autocomplete="off"></form>
+    </div>
+    <div class="profession-list">
+      {% for item in professions %}
+      {% set done = namespace(n=0) %}{% for key in translations %}{% if item[key] %}{% set done.n = done.n + 1 %}{% endif %}{% endfor %}
+      <div class="profession-row">
+        <div><div class="profession-row-name" data-no-translate>{{ item.english_name }}</div><div class="profession-row-meta">{{ done.n }} of {{ translations|length }} translations completed</div></div>
+        <div class="profession-row-actions">
+          <a class="outline" href="{{ url_for('settings.profession_edit', profession_id=item.id) }}">{{ 'Edit / translations' if can_edit else 'View' }}</a>
+          {% if can_delete %}
+          <form method="post" action="{{ url_for('settings.profession_delete', profession_id=item.id) }}" data-confirm="Delete this profession? Existing confirmations will keep their original saved title.">{{ csrf() }}<button class="danger" type="submit">Delete</button></form>
+          {% endif %}
+        </div>
+      </div>
+      {% else %}
+      <div class="empty">{{ 'No matching English professions.' if search else 'No professions yet. Add the first English profession above.' }}</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% else %}
+<section class="panel settings-panel">
+  <div class="panel-head">
+    <div><h2>CLA</h2><p>Manage collective labour agreements and their individual rules and percentages.</p></div>
+    <span class="settings-count">{{ clas|length }} of {{ cla_total }} CLA{{ '' if cla_total == 1 else 's' }}</span>
+  </div>
+  <div class="settings-main">
+    {% if can_create %}
+    <form class="profession-add-row cla-create-row" method="post" action="{{ url_for('settings.cla_create') }}">
+      {{ csrf() }}
+      <label class="field" for="new-cla-name"><span class="field-title">New CLA name <span class="required-star">*</span></span><input id="new-cla-name" name="name" type="text" maxlength="180" required autocomplete="off" placeholder="e.g. Metal &amp; Technology"></label>
+      <label class="field" for="new-cla-number"><span class="field-title">CLA number <span class="field-optional">Optional</span></span><input id="new-cla-number" name="cla_number" type="text" maxlength="80" autocomplete="off" placeholder="e.g. 0123"></label>
+      <button type="submit" class="primary">Add CLA</button>
+    </form>
+    {% endif %}
+    <div class="profession-list-heading cla-list-heading">
+      <h3>CLA list</h3>
+      <form class="cla-filters" method="get" action="{{ url_for('settings.settings') }}">
+        <input type="hidden" name="tab" value="cla">
+        <input class="search-input" type="search" name="q" value="{{ search }}" aria-label="Search CLAs and their rules" placeholder="Search CLA, number, rule or percentage..." autocomplete="off">
+        <select name="rules" aria-label="Filter CLAs by rules">
+          {% for value, text in (('all', 'All CLAs'), ('with', 'With rules'), ('without', 'Without rules')) %}<option value="{{ value }}" {% if filters.rules == value %}selected{% endif %}>{{ text }}</option>{% endfor %}
+        </select>
+        <select name="salary" aria-label="Filter CLAs by number of salary limits">
+          {% for value, text in (('all', 'All salary ranges'), ('any', 'At least 1 of 4'), ('0', '0 of 4 set'), ('1', '1 of 4 set'), ('2', '2 of 4 set'), ('3', '3 of 4 set'), ('4', '4 of 4 set')) %}<option value="{{ value }}" {% if filters.salary == value %}selected{% endif %}>{{ text }}</option>{% endfor %}
+        </select>
+        <select name="salary_field" aria-label="Filter CLAs by salary limit field">
+          <option value="all">Any salary field</option>
+          {% for key in salary_keys %}{% for state, word in (('set', 'set'), ('missing', 'missing')) %}<option value="{{ key }}:{{ state }}" {% if filters.salary_field == key ~ ':' ~ state %}selected{% endif %}>{{ salary_labels[key] }} {{ word }}</option>{% endfor %}{% endfor %}
+        </select>
+        <button class="outline" type="submit">Filter</button>
+      </form>
+    </div>
+    <div class="profession-list">
+      {% for item in clas %}
+      {% set filled = salary_keys|select('cla_limit_set', item)|list|length %}
+      <div class="profession-row">
+        <div class="cla-row-info">
+          <div class="profession-row-name" data-no-translate>{{ item.name }}</div>
+          {% if item.cla_number %}<div class="cla-row-number">CLA number: {{ item.cla_number }}</div>{% endif %}
+          <div class="profession-row-meta">{{ item.rules|length }} rule{{ '' if item.rules|length == 1 else 's' }}</div>
+          <div class="cla-salary-summary">
+            <span class="cla-salary-progress{% if filled == 4 %} cla-salary-progress-complete{% elif filled == 0 %} cla-salary-progress-empty{% endif %}"><span>Salary range:</span> <strong>{{ filled }}/4</strong></span>
+            <div class="cla-salary-details">
+              {% for key in salary_keys %}{% set amount = item[key] %}
+              <span class="cla-salary-detail {{ 'cla-salary-detail-set' if amount is not none else 'cla-salary-detail-missing' }}"><span>{{ salary_labels[key] }}</span><strong>{{ ('✓ ' ~ '%.2f'|format(amount) ~ ' €') if amount is not none else '—' }}</strong></span>
+              {% endfor %}
+            </div>
+          </div>
+          {% if item.rules %}<div class="cla-row-preview">{% for rule in item.rules[:3] %}{{ rule.title }}: <strong>{{ pretty(rule.percentage) }}%</strong>{{ ' · ' if not loop.last }}{% endfor %}{% if item.rules|length > 3 %} · +{{ item.rules|length - 3 }} more{% endif %}</div>{% endif %}
+        </div>
+        <div class="profession-row-actions">
+          <a class="outline" href="{{ url_for('settings.cla_edit', cla_id=item.id) }}">{{ 'Edit rules' if can_edit else 'View rules' }}</a>
+          {% if can_delete %}
+          <form method="post" action="{{ url_for('settings.cla_delete', cla_id=item.id) }}" data-confirm="Delete this CLA and all its rules? This cannot be undone.">{{ csrf() }}<button class="danger" type="submit">Delete</button></form>
+          {% endif %}
+        </div>
+      </div>
+      {% else %}
+      <div class="empty">{{ 'No matching CLAs.' if (search or filters.rules != 'all' or filters.salary != 'all' or filters.salary_field != 'all') else 'No CLAs yet. Add the first CLA above.' }}</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

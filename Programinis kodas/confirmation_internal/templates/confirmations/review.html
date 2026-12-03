@@ -1,0 +1,58 @@
+{% extends "base.html" %}{% set page_css = 'review' %}
+{% from "macros.html" import csrf with context %}
+{% block title %}Review confirmation{% endblock %}
+{% block crumb %}REVIEW CONFIRMATION{% endblock %}
+{% block heading %}Review confirmation{% endblock %}
+{% block lead %}Only the personnel team can approve or send records back for corrections.{% endblock %}
+{% block actions %}<a class="outline" href="{{ url_for('confirmations.view', record_id=record.id) }}">View record</a>{% endblock %}
+{% block content %}
+<form class="panel review-card review-form" method="post" action="{{ url_for('confirmations.review_submit', record_id=record.id) }}">
+  {{ csrf() }}
+  <h2>Personnel review</h2>
+  <p class="mini-info">Verify the employee details, client information, assignment conditions and pay. Select the fields or uploaded files requiring correction. A reason is optional and can be shared across all selected fields or entered separately for each field.</p>
+  <div class="notice">{{ record.reference_code }} · {{ record.first_name or '' }} {{ record.last_name or '' }} · {{ record.client_name }} / {{ record.end_client_name }}</div>
+
+  <fieldset class="review-reason-mode account-permission-fieldset">
+    <legend>Correction reason (optional)</legend>
+    <div class="account-permission-choices">
+      <label><input type="radio" name="reason_mode" value="none" checked> No reason</label>
+      <label><input type="radio" name="reason_mode" value="general" id="reason-mode-general"> One reason for all selected fields</label>
+      <label><input type="radio" name="reason_mode" value="per_field" id="reason-mode-per-field"> Separate reason for each selected field</label>
+    </div>
+  </fieldset>
+  <div class="field" id="review-general-reason">
+    <label class="field-title" for="review-comment">General reason (optional)</label>
+    <textarea id="review-comment" name="comment" rows="4" maxlength="4000" placeholder="Enter one reason for all selected fields, or leave blank."></textarea>
+  </div>
+
+  <div class="review-attachments">
+    <h3>Supporting documents</h3>
+    <div class="attachment-list">
+      {% for entry in attachments %}{% set file = entry.file %}
+      <div class="review-field-entry review-attachment-entry">
+        <label class="check-field"><input type="checkbox" name="fields" value="attachment:{{ file.id }}"><span class="review-field-content"><strong data-no-translate>{{ file.filename }}</strong><span class="review-field-value"><span>{{ 'Employee ID' if file.document_type == 'employee_id' else 'Supporting document' }}</span> · <span>Select if this file needs correction</span></span></span></label>
+        <a class="review-attachment-download" href="{{ url_for('attachments.download', attachment_id=file.id) }}">Download file</a>
+        <label class="field review-field-reason"><span class="field-title">Reason for this document (optional)</span><textarea name="reason__attachment:{{ file.id }}" rows="2" maxlength="4000" placeholder="Explain what needs to be corrected, or leave blank."></textarea></label>
+      </div>
+      {% else %}
+      <div class="attachment-empty">No documents attached.</div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <h3>Fields requiring correction</h3>
+  <div class="check-grid">
+    {% for entry in entries %}
+    <div class="review-field-entry">
+      <label class="check-field"><input type="checkbox" name="fields" value="{{ entry.name }}" {% if entry.missing %}checked{% endif %}><span class="review-field-content"><strong>{{ entry.label }}{% if entry.missing %} · Missing{% endif %}</strong><span class="review-field-value">{{ entry.value }}</span></span></label>
+      <label class="field review-field-reason"><span class="field-title">Reason for this field (optional)</span><textarea name="reason__{{ entry.name }}" rows="2" maxlength="4000" placeholder="Explain what to correct, or leave blank."></textarea></label>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="page-actions review-page-actions">
+    <button class="danger" type="submit" name="decision" value="changes">Request corrections</button>
+    {% if can_approve %}<button class="primary" type="submit" name="decision" value="approve" formnovalidate data-confirm="Approve this confirmation? The record will be locked and added to the employee history.">Approve confirmation</button>{% endif %}
+  </div>
+</form>
+{% endblock %}

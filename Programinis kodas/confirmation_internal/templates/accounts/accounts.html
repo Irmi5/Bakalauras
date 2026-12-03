@@ -1,0 +1,127 @@
+{% extends "base.html" %}{% set page_css = 'accounts' %}
+{% from "macros.html" import csrf, permission_matrix, portfolio_options with context %}
+{% block title %}Account management{% endblock %}
+{% block crumb %}ACCOUNT MANAGEMENT{% endblock %}
+{% block heading %}Account management{% endblock %}
+{% block lead %}Manage agency, client, and internal user accounts in one place.{% endblock %}
+{% block actions %}{% if has_permission(current_user, 'organizations', 'view') %}<a href="{{ url_for('organizations.organizations') }}" class="outline">Organizations</a>{% endif %}{% endblock %}
+{% block content %}
+{% if notice %}<div class="message show" role="status">{{ notice }}</div>{% endif %}
+<div class="two-column accounts-layout">
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>Registered accounts</h2>
+        <p>Each agency or client login is restricted to its assigned organization.</p>
+      </div>
+    </div>
+    <form class="account-list-tools" method="get" action="{{ url_for('accounts.accounts') }}" role="search">
+      <label for="account-search" class="account-search-label">Search accounts</label>
+      <input id="account-search" class="search-input" type="search" name="q" value="{{ search }}" placeholder="Search by name, email, role or organization" autocomplete="off">
+      <button class="outline" type="submit">Search</button>
+      <span class="account-count">{{ accounts|length }} of {{ total }} accounts</span>
+    </form>
+    <div class="table-wrap accounts-scroll" tabindex="0" role="region" aria-label="Registered accounts list">
+      <table class="data-table">
+        <colgroup><col><col><col><col><col></colgroup>
+        <thead><tr><th>Name / Email</th><th>Role</th><th>Assigned access</th><th>Status</th><th>Manage</th></tr></thead>
+        <tbody>
+          {% for account in accounts %}{% set a = account.user %}
+          <tr{% if a.id == highlight %} class="new-account-row"{% endif %}>
+            <td data-label="Name / Email"><div class="table-title">{{ a.full_name }}</div><div class="table-sub">{{ a.email }}</div></td>
+            <td data-label="Role">{{ role_labels.get(a.role, a.role) }}</td>
+            <td data-label="Assigned access"><div>{{ account.access_text }}</div>
+              {% if current_user.role == 'admin' %}
+              <div class="permission-pills" aria-label="Section permissions">
+                {% for title, granted in account.pills %}<span class="permission-pill">{{ title }}: {{ granted|join(', ') }}</span>{% endfor %}
+              </div>
+              {% endif %}
+            </td>
+            <td data-label="Status">
+              {% if not a.active %}<span class="badge inactive">Inactive</span>{% if a.is_locked %}<div class="table-sub">Also locked</div>{% endif %}
+              {% elif a.is_locked %}<span class="badge inactive">Locked</span>
+              {% else %}<span class="badge approved">Active</span>{% if a.failed_login_attempts %}<div class="table-sub">Failed logins {{ a.failed_login_attempts }}/5</div>{% endif %}{% endif %}
+            </td>
+            <td data-label="Manage">
+              {% if current_user.role != 'admin' and a.role not in ('agentura', 'klientas') %}—
+              {% elif has_permission(current_user, 'accounts', 'edit') %}<a class="secondary" href="{{ url_for('accounts.edit', account_id=a.id) }}">Edit access</a>
+              {% else %}View only{% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="empty">No matching accounts.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel review-card">
+    {% if has_permission(current_user, 'accounts', 'create') %}
+    <h2>Create a restricted account</h2>
+    <p class="mini-info">New accounts receive an initial password and must change it when signing in. Select an existing organization or create it here first.</p>
+    <form class="login-form account-create-form" method="post" action="{{ url_for('accounts.create') }}">
+      {{ csrf() }}
+      <label class="field"><span class="field-title">Full name <span class="required-star">*</span></span><input name="full_name" maxlength="180" required></label>
+      <label class="field"><span class="field-title">Email <span class="required-star">*</span></span><input type="email" name="email" maxlength="190" required></label>
+      <fieldset class="account-permission-fieldset">
+        <legend>Role <span class="required-star">*</span></legend>
+        <div class="account-permission-choices">
+          {% for role in roles %}
+          <label><input type="radio" name="role" value="{{ role }}" {% if role == selected_role %}checked{% endif %} required> {{ role_labels[role] }}</label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      <div class="scoped-field role-agentura">
+        <label class="field"><span class="field-title">Agency <span class="required-star">*</span></span>
+          <select name="agency_id"><option value="">Choose agency</option>
+            {% for item in refs.agencies %}<option value="{{ item.id }}" {% if item.id == selected_agency %}selected{% endif %}>{{ item.name }}</option>{% endfor %}
+          </select></label>
+      </div>
+      <div class="scoped-field role-klientas">
+        <label class="field"><span class="field-title">Client <span class="required-star">*</span></span>
+          <select name="client_id"><option value="">Choose client</option>
+            {% for item in refs.clients %}<option value="{{ item.id }}" {% if item.id == selected_client %}selected{% endif %}>{{ item.name }} · {{ item.agency.name if item.agency else 'Direct client' }}</option>{% endfor %}
+          </select></label>
+      </div>
+      {% if current_user.role == 'admin' %}
+      <fieldset class="account-permission-fieldset role-internal">
+        <legend>Portfolio access <span class="required-star">*</span></legend>
+        <p>Select the portfolios that this account can view. Employees and organizations from other portfolios are not accessible.</p>
+        {{ portfolio_options('', portfolio_employers, []) }}
+      </fieldset>
+      {% for role in roles %}
+      <fieldset class="account-permission-fieldset role-matrix role-matrix-{{ role }}">
+        <legend>Permissions <span class="required-star">*</span></legend>
+        <p>Assign View, Create, Edit and Delete separately for each section. Restricted sections are hidden from the user.</p>
+        {{ permission_matrix('perm_' ~ role ~ '__', section_choices(role), defaults[role], disabled=(role == 'admin')) }}
+      </fieldset>
+      {% endfor %}
+      {% endif %}
+      <button class="primary" type="submit">Create account</button>
+    </form>
+    {% if has_permission(current_user, 'organizations', 'create') %}
+    <details class="quick-create role-agentura">
+      <summary>+ Create agency</summary>
+      <form class="quick-form" method="post" action="{{ url_for('organizations.create') }}">
+        {{ csrf() }}<input type="hidden" name="type" value="agency"><input type="hidden" name="return_to" value="accounts">
+        <label class="field"><span class="field-title">Agency name <span class="required-star">*</span></span><input name="name" maxlength="180" placeholder="Agency legal name" required></label>
+        <label class="field"><span class="field-title">Employer <span class="required-star">*</span></span>
+          <select name="employer_id" required><option value="">Choose employer</option>{% for e in portfolio_employers %}<option value="{{ e.id }}">{{ e.name }}</option>{% endfor %}</select></label>
+        <button class="primary" type="submit">Save agency &amp; select</button>
+      </form>
+    </details>
+    <details class="quick-create role-klientas">
+      <summary>+ Create client</summary>
+      {% set form_employers = portfolio_employers %}{% set form_agencies = refs.agencies %}{% set return_to = 'accounts' %}
+      {% include "organizations/_client_form.html" %}
+    </details>
+    {% endif %}
+    {% else %}
+    <h2>Account creation unavailable</h2>
+    <p class="mini-info">Your account has View permission but not Create permission for User accounts. An administrator can grant Create access.</p>
+    {% endif %}
+    {% if has_permission(current_user, 'organizations', 'view') %}<p class="mini-info">To manage agencies and clients, open <a href="{{ url_for('organizations.organizations') }}">Organizations</a>.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

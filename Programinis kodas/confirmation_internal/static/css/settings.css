@@ -1,0 +1,44 @@
+@import url('root.css?v=42');
+
+.profession-pending {
+    font-size: 13px;
+    font-weight: 650;
+    color: #9d6300;
+    margin: 14px 0 0;
+}
+
+.profession-row.pending {
+    background: #fffdf3;
+}
+
+.profession-row-meta.pending-label {
+    color: #9d6300;
+}
+
+#cache-professions:not(:disabled) {
+    border: 1px solid #0391a0;
+    color: #076873;
+    background: #e7f6f7;
+}
+
+#cache-professions:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+#cache-cla:not(:disabled) {
+    border: 1px solid #0391a0;
+    color: #076873;
+    background: #e7f6f7;
+}
+
+#cache-cla:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.cla-filters>.la-select {
+    flex: 1 1 170px;
+    width: auto;
+    min-width: 160px;
+}

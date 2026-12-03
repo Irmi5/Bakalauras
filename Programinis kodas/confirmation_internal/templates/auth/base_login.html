@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>{% block title %}{% endblock %} | Laista Internal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/' ~ page_css ~ '.css') }}">
+  </head>
+  <body data-page="{{ request.endpoint }}">
+    <div class="login-layout">
+      <section class="login-hero">
+        <div class="brand"><img class="brand-logo" src="{{ url_for('static', filename='assets/laista-logo-light.png') }}" alt="LAISTA"></div>
+        <div class="hero-copy">
+          <div class="eyebrow">{% block hero_eyebrow %}{% endblock %}</div>
+          <h1>{% block hero_title %}{% endblock %}</h1>
+          <p>{% block hero_text %}{% endblock %}</p>
+        </div>
+        <div class="hero-foot">LAISTA GROUP · INTERNAL WORKSPACE</div>
+      </section>
+      <section class="login-right">
+        <div class="login-panel">
+          {% block panel %}{% endblock %}
+          {% if error %}<div class="message show error" role="alert">{{ error }}</div>{% endif %}
+          {% if message %}<div class="message show" role="status">{{ message }}</div>{% endif %}
+          {% block after %}{% endblock %}
+        </div>
+      </section>
+    </div>
+    <script src="{{ url_for('static', filename='assets/i18n.js') }}" defer></script>
+  </body>
+</html>

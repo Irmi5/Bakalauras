@@ -1,0 +1,56 @@
+{% extends "base.html" %}{% set page_css = 'organization-edit' %}
+{% from "macros.html" import csrf with context %}
+{% block title %}Edit organization{% endblock %}
+{% block crumb %}EDIT ORGANIZATION{% endblock %}
+{% block heading %}Edit organization{% endblock %}
+{% block lead %}Review the organization and update its details.{% endblock %}
+{% block actions %}<a href="{{ url_for('organizations.organizations') }}" class="outline">Organizations</a>{% endblock %}
+{% block content %}
+<section class="panel review-card editor-panel">
+  <div class="panel-head simple-panel-head">
+    <div>
+      <h2>Edit {{ label|lower }} · <span data-no-translate>{{ record.name }}</span></h2>
+      <p class="mini-info">Update {{ label|lower }} details and status. Existing confirmations are preserved.</p>
+    </div>
+  </div>
+  <form class="quick-form" method="post" action="{{ url_for('organizations.edit_submit', kind=kind, org_id=record.id) }}">
+    {{ csrf() }}
+    <label class="field"><span class="field-title">Name <span class="required-star">*</span></span>
+      <input name="name" maxlength="180" value="{{ record.name }}" required {% if kind == 'end_client' and record.is_same_as_client %}readonly{% endif %}></label>
+    {% if kind in ('agency', 'client') %}
+    <label class="field"><span class="field-title">Employer <span class="required-star">*</span></span>
+      <select name="employer_id" required><option value="">Choose employer</option>
+        {% for e in employers %}<option value="{{ e.id }}" {% if e.id == record.employer_id %}selected{% endif %}>{{ e.name }}</option>{% endfor %}
+      </select></label>
+    {% endif %}
+    {% if kind == 'client' %}
+    <label class="field"><span class="field-title">Agency</span>
+      <select name="agency_id"><option value="">No agency (direct client)</option>
+        {% for employer_name, items in agencies|groupby('employer.name') %}
+        <optgroup label="{{ employer_name }}">{% for a in items %}<option value="{{ a.id }}" {% if a.id == record.agency_id %}selected{% endif %}>{{ a.name }}</option>{% endfor %}</optgroup>
+        {% endfor %}
+      </select></label>
+    {% if has_same %}
+    <p class="mini-info">This client is also an end client. Its name will stay synchronized.</p>
+    {% else %}
+    <label class="field"><span class="field-title">End client</span>
+      <select name="ensure_same_end_client"><option value="0">Keep existing end clients</option><option value="1">Also use this client as an end client</option></select></label>
+    {% endif %}
+    {% endif %}
+    {% if kind == 'end_client' %}
+    <label class="field"><span class="field-title">Client <span class="required-star">*</span></span>
+      <select name="client_id" required><option value="">Choose client</option>
+        {% for c in clients %}<option value="{{ c.id }}" {% if c.id == record.client_id %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+      </select></label>
+    {% if record.is_same_as_client %}<p class="mini-info">This end client has the same name as its client. Rename the client to update both.</p>{% endif %}
+    {% endif %}
+    <label class="field"><span class="field-title">Status</span>
+      <select name="is_active" required>
+        <option value="1" {% if record.is_active %}selected{% endif %}>Active</option>
+        <option value="0" {% if not record.is_active %}selected{% endif %}>Inactive</option>
+      </select></label>
+    <p class="mini-info">Deactivating an organization prevents it being selected for new submissions and account assignments. Previously approved records are retained.</p>
+    <div class="page-actions"><button class="primary" type="submit">Save changes</button><a href="{{ url_for('organizations.organizations') }}" class="outline">Cancel</a></div>
+  </form>
+</section>
+{% endblock %}

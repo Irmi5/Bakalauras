@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8">
+<title>{{ record.reference_code }} – {{ labels.get('Confirmation of Employment Conditions', 'Confirmation of Employment Conditions') }}</title>
+<style>{{ snapshot_css|safe }}</style>
+</head>
+<body>
+<header>
+<div class="brand"><img src="/assets/laista-logo-light.png" alt="LAISTA"></div>
+<h1>{{ labels.get('CONFIRMATION OF EMPLOYMENT CONDITIONS (THE NETHERLANDS)', 'CONFIRMATION OF EMPLOYMENT CONDITIONS (THE NETHERLANDS)') }}</h1>
+<p>{{ labels.get('Employment conditions applying to the specified assignment. Document generated following personnel approval.', 'Employment conditions applying to the specified assignment. Document generated following personnel approval.') }}</p>
+</header>
+<table class="metadata">
+<tr><th>{{ labels.get('Reference', 'Reference') }}</th><td>{{ record.reference_code }}</td><th>{{ labels.get('Employee', 'Employee') }}</th><td>{{ (record.first_name or '') ~ ' ' ~ (record.last_name or '') }}</td></tr>
+<tr><th>{{ labels.get('Employer', 'Employer') }}</th><td>{{ record.employer_name }}</td><th>{{ labels.get('Client', 'Client') }}</th><td>{{ record.client_name }}</td></tr>
+<tr><th>{{ labels.get('End client', 'End client') }}</th><td>{{ record.end_client_name }}</td><th>KVK / BTW</th><td>{{ record.end_client_kvk or '' }} / {{ record.end_client_btw or '' }}</td></tr>
+<tr><th>{{ labels.get('Approved on', 'Approved on') }}</th><td>{{ record.approved_at or today }}</td><th>{{ labels.get('Status', 'Status') }}</th><td>{{ labels.get('Approved', 'Approved') }}</td></tr>
+</table>
+{% for group in groups %}
+<h2>{{ group.name }}</h2>
+<table class="data">
+{% for item in group['items'] %}
+<tr><th>{{ item.label }}</th><td>{{ item.value }}</td></tr>
+{% endfor %}
+</table>
+{% endfor %}
+<p class="footer">{{ labels.get('The employment terms may differ between assignments. The employee should report any inaccuracies within five days of receiving the confirmation. No signing functionality is included in this application.', 'The employment terms may differ between assignments. The employee should report any inaccuracies within five days of receiving the confirmation. No signing functionality is included in this application.') }}</p>
+</body>
+</html>
